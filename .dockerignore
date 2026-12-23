@@ -1,0 +1,13 @@
+# Keep the image small and free of secrets and local state.
+.env
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+data/
+.git/
+.github/
+.claude/
+*.md
+LICENSE
+compose.yaml

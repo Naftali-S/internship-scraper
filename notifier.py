@@ -25,9 +25,12 @@ def format_body(postings, flags=()):
         lines.append("")
     return "\n".join(lines)
 
-def send_digest(postings, flags=()):
-    if not postings and not flags:
-        print("No new postings, no health flags. Skipping email.")
+def send_digest(postings, flags=(), alert=True):
+    """Email new postings (with any health flags as a banner). With no new
+    postings, email the flags alone only when `alert` is set, i.e. something
+    newly broke; an ongoing failure shouldn't email every run."""
+    if not postings and not (flags and alert):
+        print("No new postings and nothing newly broken. Skipping email.")
         return
 
     if postings:

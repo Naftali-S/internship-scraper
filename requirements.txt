@@ -4,6 +4,9 @@ requests
 # Load email credentials from a local .env file during development
 python-dotenv
 
+# Time-zone database for scheduler.py (the slim Docker image and Windows have none)
+tzdata
+
 # NOTE: everything else the tool uses is in Python's standard library and
 # doesn't belong here — sqlite3 (storage), smtplib/email (mail), json, re,
 # html, datetime, concurrent.futures.

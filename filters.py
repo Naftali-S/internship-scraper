@@ -4,6 +4,9 @@ INTERN_KEYWORDS = ["intern", "co-op", "coop", "student"]
 # Words that contain "intern" but aren't internships ("Director, International
 # Relations"). They're removed from the title before the keyword check.
 INTERN_LOOKALIKES = ["international", "internal", "internet"]
+# Student roles for other kinds of programs ("Strategy MBA (Intern)", "Summer
+# Law Student", "PhD Co-op"). Matched as whole words in the title.
+EXCLUDED_TITLE_WORDS = ["mba", "phd", "law", "legal", "articling", "jd"]
 LOCATION_KEYWORDS = ["ottawa", "kanata"]
 # "canada (remote)" is how the scrapers that add a " (Remote)" suffix write a
 # Canada-wide remote job (Workable, BambooHR, Dayforce), e.g. Fidus Systems.
@@ -132,6 +135,8 @@ def _is_summer(text):
 
 def is_internship(title):
     text = title.lower()
+    if any(re.search(rf"\b{w}\b", text) for w in EXCLUDED_TITLE_WORDS):
+        return False
     for word in INTERN_LOOKALIKES:
         text = text.replace(word, "")
     return any(keyword in text for keyword in INTERN_KEYWORDS)

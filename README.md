@@ -3,9 +3,9 @@
 A small, self-hosted tool that watches company career pages for **summer-term
 internship / co-op postings** (roughly May to September) located in **Ottawa,
 Kanata, Canada-remote, the UK or Ireland**, stores them in a local database, and
-**emails me only the new ones**. It runs on a schedule (GitHub Actions' schedule
-is paused because Workday blocks GitHub's servers; the scheduled run is moving
-to a home server).
+**emails me only the new ones**. It runs twice a day on **GitHub Actions**.
+Workday refuses GitHub's servers, so the Workday companies are only checked by
+local runs for now; a home-server Docker container is the planned fix.
 
 > This repo doubles as a learning log. I'm building it to get hands-on
 > experience with web scraping, hidden JSON APIs, databases, diffing, email
@@ -144,6 +144,22 @@ $env:PYTHONUTF8=1; .\venv\Scripts\python.exe main.py
 
 The email requires a Gmail **app password** (not your account password) in
 `.env`. On GitHub Actions the same values come from repository **secrets**.
+
+## Running on a home server (Docker)
+
+Workday refuses requests from cloud servers such as GitHub Actions, so the
+scheduled run lives in a Docker container on a home server, managed with Dockge.
+
+1. Every push of code to `main` builds a new image
+   (`ghcr.io/naftali-s/internship-scraper:latest`) via
+   [`.github/workflows/docker.yml`](.github/workflows/docker.yml).
+2. In Dockge, create a stack from [`compose.yaml`](compose.yaml) and put the email
+   settings in a `.env` file next to it (same names as `.env.example`).
+3. The container runs [`scheduler.py`](scheduler.py), which scrapes at `RUN_TIMES`
+   (default 09:00 and 17:00, `TZ` America/Toronto). The database lives in the
+   stack's `./data` folder, so it survives updates.
+4. To deploy a change: push from the laptop, wait for the image build, then click
+   **Update** in Dockge.
 
 ## Automation
 

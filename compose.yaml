@@ -1,0 +1,14 @@
+# Paste this into a new Dockge stack. Put your email settings in a .env file
+# next to it (same names as .env.example).
+services:
+  internship-scraper:
+    image: ghcr.io/naftali-s/internship-scraper:latest
+    container_name: internship-scraper
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      TZ: America/Toronto
+      RUN_TIMES: "09:00,17:00"   # when to scrape each day
+      RUN_ON_START: "0"          # "1" = also run once whenever the container starts
+    volumes:
+      - ./data:/app/data         # the database lives here and survives updates

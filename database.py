@@ -72,6 +72,14 @@ def recent_counts(conn, company, limit=5):
     ).fetchall()
     return [row[0] for row in rows]
 
+def last_status(conn, company):
+    """The company's status in its most recent recorded run ("ok", "error"), or None."""
+    row = conn.execute(
+        "SELECT status FROM scrape_runs WHERE company = ? ORDER BY run_at DESC LIMIT 1",
+        (company,),
+    ).fetchone()
+    return row[0] if row else None
+
 def get_existing_keys(conn):
     rows = conn.execute("SELECT unique_key FROM postings").fetchall()
     return {row[0] for row in rows}

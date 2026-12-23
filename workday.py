@@ -54,7 +54,7 @@ def scrape_workday(company, tenant, data_center, site, regions=("ca",)):
         return p, description
 
     result = []
-    with ThreadPoolExecutor(max_workers=8) as pool:
+    with ThreadPoolExecutor(max_workers=3) as pool:   # kept low: Workday rate-limits bursts
         for p, description in pool.map(enrich, candidates):
             # Title is authoritative for the term; the description is only a
             # fallback when the title is silent (see filters.mentions_term).

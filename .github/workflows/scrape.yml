@@ -1,12 +1,12 @@
 name: Scrape internships
 
 on:
-  # Schedule paused 2026-11-22: Workday refuses GitHub's servers (every Workday
-  # company returns 429 here, but works from a home connection). The scheduled
-  # run is moving to a home server. Re-enable with:
-  #   schedule:
-  #     - cron: "0 13,21 * * *"
-  workflow_dispatch:          # manual runs from the Actions tab still work
+  # Workday refuses GitHub's servers (429), so its companies fail here and are
+  # reported once in the alert; everything else is checked. A home-server Docker
+  # container (compose.yaml) is the planned replacement.
+  schedule:
+    - cron: "0 13,21 * * *"  # twice daily at 13:00 and 21:00 UTC (~8am and ~4pm Ottawa time in winter)
+  workflow_dispatch:          # also lets you run it manually from the Actions tab
 
 permissions:
   contents: write             # allow the job to commit the updated database back

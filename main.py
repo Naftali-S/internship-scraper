@@ -11,7 +11,7 @@ from bamboohr import scrape_bamboohr
 from dayforce import scrape_dayforce
 from successfactors import scrape_successfactors
 from jibe import scrape_jibe
-from database import get_connection, init_db, get_existing_keys, save_postings, record_runs, recent_counts
+from database import get_connection, init_db, get_existing_keys, save_postings, record_runs, recent_counts, last_status
 from notifier import send_digest
 import health
 
@@ -59,8 +59,14 @@ def run():
     conn = get_connection()
     init_db(conn)
 
-    with ThreadPoolExecutor(max_workers=6) as pool:
-        outcomes = list(pool.map(_scrape_safe, COMPANIES))
+    # Workday rate-limits bursts from one address, so its companies go one at a
+    # time while everything else runs in parallel alongside them.
+    workday = [c for c in COMPANIES if c["ats"] == "workday"]
+    others = [c for c in COMPANIES if c["ats"] != "workday"]
+    with ThreadPoolExecutor(max_workers=1) as wd_pool, ThreadPoolExecutor(max_workers=6) as pool:
+        wd_results = wd_pool.map(_scrape_safe, workday)
+        other_results = pool.map(_scrape_safe, others)
+        outcomes = list(wd_results) + list(other_results)
 
     postings = []
     for name, company_postings, status, error in outcomes:
@@ -70,7 +76,9 @@ def run():
     # reflects prior runs only, then flag, then record this run.
     baselines = {name: recent_counts(conn, name, limit=health.WINDOW)
                  for name, _, _, _ in outcomes}
+    previous = {name: last_status(conn, name) for name, _, _, _ in outcomes}
     flags = health.evaluate(outcomes, baselines)
+    alert = health.should_alert(outcomes, baselines, previous)
     record_runs(conn, outcomes)
 
     # Keep postings never seen before, and only once each in case a scraper
@@ -82,7 +90,7 @@ def run():
             seen.add(p.unique_key)
             new.append(p)
 
-    send_digest(new, flags)
+    send_digest(new, flags, alert)
     save_postings(conn, new)
     conn.close()
 
